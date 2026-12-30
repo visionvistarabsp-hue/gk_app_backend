@@ -96,6 +96,11 @@ def register_blueprints(app):
     from app.api.v1.attendance import bp as attendance_bp
     from app.api.v1.labour import bp as labour_bp
     from app.api.v1.material_request import bp as material_request_bp
+    from app.api.v1.challan import bp as challan_bp
+    from app.api.v1.task import bp as task_bp
+    from app.api.v1.leave import bp as leave_bp
+    from app.api.v1.payment import bp as payment_bp
+    from app.api.v1.voucher import bp as voucher_bp
     from app.api.v1 import bp as v1_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
@@ -104,6 +109,11 @@ def register_blueprints(app):
     app.register_blueprint(attendance_bp, url_prefix="/api/v1/attendance")
     app.register_blueprint(labour_bp, url_prefix="/api/v1/labour")
     app.register_blueprint(material_request_bp, url_prefix="/api/v1/material_requests")
+    app.register_blueprint(challan_bp, url_prefix="/api/v1/challans")
+    app.register_blueprint(task_bp, url_prefix="/api/v1/tasks")
+    app.register_blueprint(leave_bp, url_prefix="/api/v1/leaves")
+    app.register_blueprint(payment_bp, url_prefix="/api/v1/payments")
+    app.register_blueprint(voucher_bp, url_prefix="/api/v1/vouchers")
     app.register_blueprint(v1_bp, url_prefix="/api/v1")
 
     # Health check endpoint
