@@ -22,5 +22,6 @@
     "JWT_SECRET_KEY": "@JWT_SECRET_KEY",
     "DEBUG": "False",
     "FLASK_ENV": "production"
-  }
+  },
+  "protection": "disabled"
 }
