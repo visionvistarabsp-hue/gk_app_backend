@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "app.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "app.py"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "app.py"
+    }
+  ],
+  "environment": {
+    "DATABASE_URL": "@DATABASE_URL",
+    "SECRET_KEY": "@SECRET_KEY",
+    "JWT_SECRET_KEY": "@JWT_SECRET_KEY",
+    "DEBUG": "False",
+    "FLASK_ENV": "production"
+  }
+}

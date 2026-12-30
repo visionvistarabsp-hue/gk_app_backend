@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cov]
+*$py.class
+
+# Environment variables
+.env
+
+# Database
+*.db
+*.sqlite3
+
+# Virtual environments
+venv/
+.env/
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Vercel specific
+ vercel.json
