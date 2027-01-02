@@ -32,7 +32,7 @@ class LabourAttendance(db.Model):
     
     # Relationships
     labour = db.relationship("Labour", back_populates="attendances")
-    site = db.relationship("Site", back_populates="labour_attendances")
+    site = db.relationship("Site")
     corrector = db.relationship("User", foreign_keys=[corrected_by])
     
     # Constraints

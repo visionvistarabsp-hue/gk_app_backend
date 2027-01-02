@@ -1,37 +1,33 @@
-import logging
-from flask import current_app
+import smtplib
+import ssl
+from email.message import EmailMessage
 
-logger = logging.getLogger(__name__)
+from flask import current_app
 
 
 def send_otp_email(email: str, otp_code: str, expiry_seconds: int = 300):
-    """
-    Send OTP via email.
-    
-    In production, this would use Flask-Mail or an email service API.
-    For development, this logs the OTP and can be configured to send actually.
-    
-    Args:
-        email: Recipient email address
-        otp_code: The OTP code to send
-        expiry_seconds: OTP expiry time in seconds
-    """
-    try:
-        expiry_minutes = expiry_seconds / 60
-        logger.info(f"OTP EMAIL: To={email}, Code={otp_code}, Expires in {expiry_minutes:.0f} minutes")
-        
-        # In production, uncomment and configure Flask-Mail:
-        # from flask import current_app
-        # from extensions import mail
-        # mail.send(Message(
-        #     subject="GK Construction CRM - OTP Verification",
-        #     recipients=[email],
-        #     body=f"Your OTP code is: {otp_code}\n\nThis code will expire in {expiry_minutes} minutes.",
-        # ))
-        
-        # For now, just log - in development we can use a tool like MailHog
-        current_app.logger.info(f"OTP ready for {email}: {otp_code}")
-        
-    except Exception as e:
-        logger.error(f"Email sending error: {e}")
-        raise
+    """Send an OTP using the application's configured SMTP server."""
+    config = current_app.config
+    username = config.get("MAIL_USERNAME")
+    password = config.get("MAIL_PASSWORD")
+    sender = config.get("MAIL_DEFAULT_SENDER") or username
+    if not username or not password or not sender:
+        raise RuntimeError("SMTP email credentials or sender are not configured")
+
+    expiry_minutes = max(1, (expiry_seconds + 59) // 60)
+    message = EmailMessage()
+    message["Subject"] = "GK Construction CRM - OTP Verification"
+    message["From"] = sender
+    message["To"] = email
+    message.set_content(
+        f"Your GK Construction CRM verification code is: {otp_code}\n\n"
+        f"This code expires in {expiry_minutes} minutes."
+    )
+
+    with smtplib.SMTP(
+        config["MAIL_SERVER"], config["MAIL_PORT"], timeout=15
+    ) as smtp:
+        if config.get("MAIL_USE_TLS", True):
+            smtp.starttls(context=ssl.create_default_context())
+        smtp.login(username, password)
+        smtp.send_message(message)

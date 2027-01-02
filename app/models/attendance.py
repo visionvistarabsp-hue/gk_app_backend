@@ -64,7 +64,7 @@ class Attendance(db.Model):
         
         from app.models.site import Site as SiteModel
         
-        site = SiteModel.query.get(self.site_id)
+        site = db.session.get(SiteModel, self.site_id)
         if not site:
             return None
         
@@ -97,7 +97,7 @@ class Attendance(db.Model):
         from app.models.site import Site as SiteModel
         site_data = None
         if self.site_id:
-            site = SiteModel.query.get(self.site_id)
+            site = db.session.get(SiteModel, self.site_id)
             if site:
                 site_data = site.to_dict()
         

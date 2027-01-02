@@ -1,7 +1,7 @@
 import datetime
 import secrets
 
-from passlib.hash import bcrypt as bcrypt_hash
+import bcrypt
 
 from app import db
 
@@ -44,22 +44,17 @@ class User(db.Model):
     site_assignments = db.relationship("UserSiteAssignment", back_populates="user")
     labours = db.relationship("Labour", back_populates="user", uselist=False)
     attendances = db.relationship("Attendance", back_populates="user")
-    created_sites = db.relationship("Site", back_populates="created_by_user")
-    created_dprs = db.relationship("DPR", back_populates="created_by_user")
-    created_challans = db.relationship("Challan", back_populates="created_by_user")
-    created_tasks = db.relationship("Task", back_populates="created_by_user")
-    created_leaves = db.relationship("LeaveApplication", back_populates="employee_user")
     notifications = db.relationship("Notification", back_populates="user")
     uploaded_files = db.relationship("UploadedFile", back_populates="uploader")
     
     def set_password(self, password: str):
         """Hash and set password."""
-        self.password_hash = bcrypt_hash.hash(password)
+        self.password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     
     def check_password(self, password: str) -> bool:
         """Verify password against hash."""
         try:
-            return bcrypt_hash.verify(password, self.password_hash)
+            return bcrypt.checkpw(password.encode("utf-8"), self.password_hash.encode("utf-8"))
         except Exception:
             return False
     

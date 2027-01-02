@@ -19,9 +19,8 @@ def generate_otp(otp_secret: str, duration: int = 300) -> str:
     """
     try:
         # Create TOTP with custom duration
-        totp = pyotp.TOTP(otp_secret, interval=duration)
+        totp = pyotp.TOTP(otp_secret, interval=min(duration, 120))
         otp_code = totp.now()
-        logger.debug(f"Generated OTP: {otp_code} for secret ending in ...{otp_secret[-6:]}")
         return otp_code
     except Exception as e:
         logger.error(f"OTP generation error: {e}")
@@ -41,10 +40,9 @@ def verify_otp_service(otp_code: str, otp_secret: str, current_time: datetime = 
         True if OTP is valid, False otherwise
     """
     try:
-        totp = pyotp.TOTP(otp_secret, interval=300)  # 5 minutes
+        totp = pyotp.TOTP(otp_secret, interval=120)
         # Allow for current time drift - verify with current time
         is_valid = totp.verify(otp_code, valid_window=1)
-        logger.debug(f"OTP verification: code={otp_code}, valid={is_valid}")
         return is_valid
     except Exception as e:
         logger.error(f"OTP verification error: {e}")

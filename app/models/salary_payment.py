@@ -38,7 +38,7 @@ class SalaryPayment(db.Model):
     )
     
     # Relationships
-    labour = db.relationship("Labour", back_populates="salary_payments")
+    labour = db.relationship("Labour")
     
     # Constraints
     __table_args__ = (

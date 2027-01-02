@@ -41,8 +41,8 @@ class MaterialRequest(db.Model):
     )
     
     # Relationships
-    requester = db.relationship("User", back_populates="material_requests")
-    site = db.relationship("Site", back_populates="material_requests")
+    requester = db.relationship("User")
+    site = db.relationship("Site")
     
     # Constraints
     __table_args__ = (

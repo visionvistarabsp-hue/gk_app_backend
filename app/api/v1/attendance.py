@@ -26,7 +26,7 @@ def check_permission(permission_name):
     if not user_id:
         return False
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return False
 
@@ -103,7 +103,7 @@ def create_attendance():
     
     # Get the user
     from app.models import User
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return jsonify({"error": "user_not_found", "message": "User not found"}), 404
     
@@ -111,7 +111,7 @@ def create_attendance():
     site = None
     within_geofence = None
     if site_id:
-        site = Site.query.get(site_id)
+        site = db.session.get(Site, site_id)
         if site and site.latitude is not None and site.longitude is not None:
             # Calculate distance using Haversine formula
             distance = haversine_distance(

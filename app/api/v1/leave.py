@@ -25,7 +25,7 @@ def check_permission(permission_name):
     if not user_id:
         return False
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return False
 
@@ -75,7 +75,7 @@ def create_leave():
     user_id = get_current_user_id()
     
     # Get leave type
-    leave_type_obj = LeaveType.query.get(data["leave_type_id"]) if data.get("leave_type_id") else None
+    leave_type_obj = db.session.get(LeaveType, data["leave_type_id"]) if data.get("leave_type_id") else None
     
     leave = LeaveApplication(
         employee_id=user_id,

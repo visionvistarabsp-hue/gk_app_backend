@@ -4,6 +4,7 @@ from app.models import User
 from app.schemas.auth import signup_schema, login_schema, verify_otp_schema
 from app.services.otp import generate_otp, verify_otp_service
 from app.services.mail import send_otp_email
+from flask_jwt_extended import jwt_required
 import pyotp
 import logging
 
@@ -56,19 +57,31 @@ def signup():
         
         db.session.add(user)
         db.session.commit()
+
+        from app.models import Role
+        employee_role = Role.query.filter_by(name="employee").first()
+        if employee_role:
+            user.roles.append(employee_role)
+            db.session.commit()
         
-        # Send verification OTP
+        email_sent = True
         try:
             otp_code = generate_otp(otp_secret, duration=current_app.config["OTP_EXPIRY"])
-            send_otp_email.delay(email, otp_code, current_app.config["OTP_EXPIRY"])
-        except Exception as e:
-            logger.warning(f"Failed to send OTP email: {e}")
+            send_otp_email(email, otp_code, current_app.config["OTP_EXPIRY"])
+        except Exception:
+            email_sent = False
+            logger.exception("Failed to send signup verification email")
         
         return jsonify({
             "success": True,
-            "message": "Account created. OTP verification email sent.",
+            "message": (
+                "Account created. OTP verification email sent."
+                if email_sent
+                else "Account created, but the verification email could not be sent. Please resend the OTP."
+            ),
             "user_id": user.id,
             "requires_verification": True,
+            "email_sent": email_sent,
         }), 201
         
     except Exception as e:
@@ -101,9 +114,17 @@ def login():
             return jsonify({"error": "invalid_credentials", "message": "Invalid email or password"}), 401
         
         # Generate OTP for login
-        from app.services.otp import generate_otp, send_otp_email
+        from app.services.otp import generate_otp
+        from app.services.mail import send_otp_email
         otp_code = generate_otp(user.otp_secret, duration=current_app.config["OTP_EXPIRY"])
-        send_otp_email.delay(user.email, otp_code, current_app.config["OTP_EXPIRY"])
+        try:
+            send_otp_email(user.email, otp_code, current_app.config["OTP_EXPIRY"])
+        except Exception:
+            logger.exception("Failed to send login verification email")
+            return jsonify({
+                "error": "otp_email_failed",
+                "message": "Could not send the verification email. Please try again later.",
+            }), 502
         
         return jsonify({
             "success": True,
@@ -136,7 +157,7 @@ def verify_otp():
         from app.models import User
         from app.services.otp import verify_otp_service
         
-        user = User.query.get(user_id)
+        user = db.session.get(User, user_id)
         if not user:
             return jsonify({"error": "user_not_found", "message": "User not found"}), 404
         
@@ -147,8 +168,12 @@ def verify_otp():
             
             # Generate JWT tokens
             from flask_jwt_extended import create_access_token, create_refresh_token
-            access_token = create_access_token(identity=user.id)
-            refresh_token = create_refresh_token(identity=user.id)
+            access_token = create_access_token(identity=str(user.id), additional_claims={
+                "name": user.name,
+                "email": user.email,
+                "role": user.role or (user.roles[0].name if user.roles else None),
+            })
+            refresh_token = create_refresh_token(identity=str(user.id))
             
             return jsonify({
                 "success": True,
@@ -160,7 +185,7 @@ def verify_otp():
                     "id": user.id,
                     "name": user.name,
                     "email": user.email,
-                    "role": user.role if hasattr(user, 'role') else None,
+                    "role": user.role or (user.roles[0].name if user.roles else None),
                 },
             }), 200
         else:
@@ -172,9 +197,10 @@ def verify_otp():
 
 
 @bp.route("/refresh", methods=["POST"])
+@jwt_required(refresh=True)
 def refresh():
     """Refresh access token using refresh token."""
-    from flask_jwt_extended import get_jwt_identity, jwt_required, get_raw_jwt
+    from flask_jwt_extended import get_jwt_identity
     
     try:
         jwt_identity = get_jwt_identity()
@@ -184,3 +210,24 @@ def refresh():
     except Exception as e:
         current_app.logger.error(f"Refresh error: {e}")
         return jsonify({"error": "unauthorized", "message": "Token refresh failed"}), 401
+
+
+@bp.route("/resend-otp", methods=["POST"])
+def resend_otp():
+    """Resend OTP for a pending login or signup."""
+    data = request.get_json(silent=True) or {}
+    user_id = data.get("user_id")
+    user = db.session.get(User, user_id) if user_id else None
+    if not user:
+        return jsonify({"error": "user_not_found", "message": "User not found"}), 404
+
+    otp_code = generate_otp(user.otp_secret, duration=current_app.config["OTP_EXPIRY"])
+    try:
+        send_otp_email(user.email, otp_code, current_app.config["OTP_EXPIRY"])
+    except Exception:
+        logger.exception("Failed to resend verification email")
+        return jsonify({
+            "error": "otp_email_failed",
+            "message": "Could not send the verification email. Please try again later.",
+        }), 502
+    return jsonify({"success": True, "message": "OTP resent successfully"}), 200

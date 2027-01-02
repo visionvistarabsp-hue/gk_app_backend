@@ -33,7 +33,7 @@ class Site(db.Model):
     user_assignments = db.relationship("UserSiteAssignment", back_populates="site")
     attendances = db.relationship("Attendance", back_populates="site_rel")
     dprs = db.relationship("DPR", back_populates="site")
-    challans = db.relationship("Challan", back_populates="site")
+    challans = db.relationship("Challan", back_populates="site_rel")
     
     def __init__(self, **kwargs):
         """Initialize site."""

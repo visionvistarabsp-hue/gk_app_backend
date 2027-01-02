@@ -27,7 +27,7 @@ class LabourSalaryRateHistory(db.Model):
     )
     
     # Relationships
-    labour = db.relationship("Labour", back_populates="salary_history")
+    labour = db.relationship("Labour")
     changer = db.relationship("User", foreign_keys=[changed_by])
     
     # Constraints

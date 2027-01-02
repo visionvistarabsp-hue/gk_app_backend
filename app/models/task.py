@@ -48,8 +48,8 @@ class Task(db.Model):
     )
     
     # Relationships
-    assignee = db.relationship("User", foreign_keys=[assigned_to], back_populates="assigned_tasks")
-    site = db.relationship("Site", back_populates="tasks")
+    assignee = db.relationship("User", foreign_keys=[assigned_to])
+    site = db.relationship("Site")
     creator = db.relationship("User", foreign_keys=[created_by])
     
     # Constraints

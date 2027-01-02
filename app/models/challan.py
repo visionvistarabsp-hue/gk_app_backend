@@ -2,9 +2,6 @@ import datetime
 import math
 import hashlib
 from app import db
-from app.models import Site, User
-
-
 class Challan(db.Model):
     """Challan model - tracks incoming/outgoing material challans."""
     
@@ -45,7 +42,6 @@ class Challan(db.Model):
     
     # Relationships
     site_rel = db.relationship("Site", back_populates="challans")
-    created_by_user = db.relationship("User", back_populates="created_challans")
     
     def __init__(self, **kwargs):
         """Initialize challan."""
@@ -71,13 +67,3 @@ class Challan(db.Model):
             "type": self.type,
             "status": self.status,
         }
-
-
-class Site(db.Model):
-    """Site model - updated relationship to include challans."""
-    __tablename__ = "sites"
-    
-    # ... existing fields ...
-    
-    # Update relationship to include challans
-    challans = db.relationship("Challan", back_populates="site_rel")

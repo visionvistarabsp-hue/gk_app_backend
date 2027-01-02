@@ -48,8 +48,8 @@ class Voucher(db.Model):
     )
     
     # Relationships
-    generator = db.relationship("User", foreign_keys=[generated_by], back_populates="generated_vouchers")
-    approver = db.relationship("User", foreign_keys=[approved_by], back_populates="approved_vouchers")
+    generator = db.relationship("User", foreign_keys=[generated_by])
+    approver = db.relationship("User", foreign_keys=[approved_by])
     
     # Constraints
     __table_args__ = (

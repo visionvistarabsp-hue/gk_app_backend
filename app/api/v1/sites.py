@@ -25,7 +25,7 @@ def check_permission(permission_name):
     if not user_id:
         return False
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return False
 

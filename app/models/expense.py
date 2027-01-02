@@ -44,8 +44,6 @@ class Expense(db.Model):
     )
     
     # Relationships
-    site = db.relationship("Site", back_populates="expenses")
-    labour = db.relationship("Labour", back_populates="expenses")
     submitter = db.relationship("User", foreign_keys=[submitted_by])
     approver = db.relationship("User", foreign_keys=[approved_by])
     

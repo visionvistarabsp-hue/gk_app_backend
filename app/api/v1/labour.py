@@ -25,7 +25,7 @@ def check_permission(permission_name):
     if not user_id:
         return False
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return False
 
@@ -74,7 +74,7 @@ def create_labour():
     if existing:
         return jsonify({"error": "duplicate_signup", "message": "Labour already exists for this user"}), 409
     
-    user = User.query.get(data["user_id"])
+    user = db.session.get(User, data["user_id"])
     if not user:
         return jsonify({"error": "user_not_found", "message": "User not found"}), 404
     

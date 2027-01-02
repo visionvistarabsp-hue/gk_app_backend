@@ -25,7 +25,7 @@ def check_permission(permission_name):
     if not user_id:
         return False
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return False
 
@@ -73,7 +73,7 @@ def create_challan():
         return jsonify({"error": "validation_error", "message": err.messages}), 400
     
     user_id = get_current_user_id()
-    user = User.query.get(user_id) if user_id else None
+    user = db.session.get(User, user_id) if user_id else None
     
     challan = Challan(
         request_number=data["request_number"],

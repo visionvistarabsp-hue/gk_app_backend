@@ -39,7 +39,7 @@ class Travel(db.Model):
     )
     
     # Relationships
-    employee = db.relationship("User", back_populates="travels")
+    employee = db.relationship("User", foreign_keys=[employee_id])
     submitter = db.relationship("User", foreign_keys=[submitted_by])
     approver = db.relationship("User", foreign_keys=[approved_by])
     

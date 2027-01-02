@@ -33,7 +33,6 @@ class Labour(db.Model):
     # Relationships
     user = db.relationship("User", back_populates="labours")
     attendances = db.relationship("LabourAttendance", back_populates="labour")
-    salary_calculations = db.relationship("SalaryPayment", back_populates="labour")
     
     def __init__(self, **kwargs):
         """Initialize labour."""

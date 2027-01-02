@@ -41,7 +41,7 @@ class LeaveApplication(db.Model):
     )
     
     # Relationships
-    employee = db.relationship("User", back_populates="leave_applications")
+    employee = db.relationship("User", foreign_keys=[employee_id])
     leave_type = db.relationship("LeaveType", back_populates="leave_applications", foreign_keys=[leave_type_id])
     approver = db.relationship("User", foreign_keys=[approved_by])
     

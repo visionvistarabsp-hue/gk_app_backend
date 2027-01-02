@@ -37,8 +37,8 @@ class Payment(db.Model):
     )
     
     # Relationships
-    payer = db.relationship("User", foreign_keys=[payer_id], back_populates="payments_made")
-    payee = db.relationship("User", foreign_keys=[payee_id], back_populates="payments_received")
+    payer = db.relationship("User", foreign_keys=[payer_id])
+    payee = db.relationship("User", foreign_keys=[payee_id])
     
     # Constraints
     __table_args__ = (

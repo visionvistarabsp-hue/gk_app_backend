@@ -36,7 +36,7 @@ class UploadedFile(db.Model):
     )
     
     # Relationships
-    uploader = db.relationship("User", back_populates="uploaded_files")
+    uploader = db.relationship("User")
     
     # Constraints
     __table_args__ = (
@@ -67,10 +67,10 @@ class UploadedFile(db.Model):
     
     def _generate_access_url(self):
         """Generate access URL for the file."""
-        from app import app
         if self.storage_type == "r2":
-            # R2 URL format
-            return f"{app.config['R2_PUBLIC_URL']}/{self.file_name}"
+            from flask import current_app
+            public_url = current_app.config.get("R2_PUBLIC_URL")
+            return f"{public_url}/{self.file_name}" if public_url else f"/uploads/{self.file_name}"
         else:
             # Local file URL
             return f"/uploads/{self.file_name}"
